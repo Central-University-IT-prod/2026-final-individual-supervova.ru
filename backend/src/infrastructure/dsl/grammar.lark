@@ -1,0 +1,44 @@
+start: expression
+
+?expression : or_expr
+
+?or_expr    : and_expr (OR and_expr)*
+?and_expr   : not_expr (AND not_expr)*
+?not_expr   : NOT not_expr      -> not_
+            | comparison
+
+?comparison : field operator value
+            | "(" expression ")"
+
+field       : WORD ("." WORD)*
+
+!operator   : "==" | "!=" | ">=" | "<=" | ">" | "<"
+            | IN
+            | NOTIN
+
+value       : scalar 
+            | list
+
+?scalar     : STRING 
+            | NUMBER 
+            | BOOLEAN 
+            | DATE
+
+list        : "[" [value ("," value)*] "]"
+
+OR.2        : /\bOR\b/i
+AND.2       : /\bAND\b/i
+NOT.2       : /\bNOT\b/i
+
+IN.2        : /\bIN\b/i
+NOTIN.2     : /\bNOT\s+IN\b/i
+
+BOOLEAN.2   : /\btrue\b/i | /\bfalse\b/i
+DATE        : /\d{4}-\d{2}-\d{2}/
+STRING      : /'[^']*'/ | /"[^"]*"/
+
+%import common.WORD
+%import common.NUMBER
+%import common.WS
+
+%ignore WS

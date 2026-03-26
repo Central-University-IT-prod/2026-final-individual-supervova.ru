@@ -1,0 +1,150 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "adaptix>=3.0.0b11",
+    "alembic>=1.18.4",
+    "argon2-cffi>=25.1.0",
+    "arq>=0.25.0",
+    "asynch>=0.3.1",
+    "asyncpg>=0.31.0",
+    "clickhouse-migrations>=0.9.1",
+    "dishka>=1.8.0",
+    "email-validator>=2.3.0",
+    "fastapi>=0.131.0",
+    "lark>=1.3.1",
+    "pydantic-settings>=2.13.0",
+    "python-jose[cryptography]>=3.4.0",
+    "pydantic[email]>=2.12.5",
+    "redis>=7.2.0",
+    "sqlalchemy>=2.0.46",
+    "uuid6>=2025.0.1",
+    "uvicorn>=0.41.0",
+    "aiogram>=3.25.0",
+    "slack-sdk>=3.40.1",
+    "aiosmtplib>=5.1.0",
+    "structlog>=25.5.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.19.1",
+    "ruff>=0.15.0",
+]
+test = [
+    "asgi-lifespan>=2.1.0",
+    "dirty-equals>=0.11",
+    "httpx>=0.28.1",
+    "hypothesis>=6.151.6",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+    "pytest-cov>=7.0.0",
+    "pytest-dotenv>=0.5.2",
+]
+
+
+# This mypy and ruff config was used by me in many hackathons, so it could trigger anti-plagiat
+# Source: https://gitlab.com/tetra-fox/prod-hackathon-template/-/blob/main/backend/pyproject.toml
+[tool.ruff]
+target-version = "py312"
+exclude = ["venv", ".venv", ".env"]
+
+line-length = 120
+lint.select = ["ALL"]
+lint.ignore = [
+    # modules
+    "DJ",         # django
+    # specific rules
+    "COM",        # flake8-commas
+    "D100",       # ignore missing docs
+    "D101",
+    "D102",
+    "D103",
+    "D104",
+    "D105",
+    "D106",
+    "D107",
+    "D203",
+    "D212",
+    "D213",
+    "D400",
+    "FBT001",
+    "D415",
+    "G004",
+    "TRY003",     # external messages in exceptions are too verbose
+    "TD002",
+    "TD003",
+    "FIX002",     # too verbose descriptions of todos
+    "F821",
+    "BLE001",
+    "S101",       # prohibited assert statement
+    "ARG001",     # unused function argument
+    "ANN401",     # disallow Any type
+    "RUF001",     # string contrains ambigious o
+    "RUF002",     # other ambigious cyrillic symbols in string
+    "RUF003",     # yet another ambigious cyrillic symbol warning
+    "PLR0913",    # too many arguments in function signature
+    "TC001",      # type-checking imports (false positive for pydantic)
+    "TC002",
+    "TC003",
+]
+format.skip-magic-trailing-comma = false
+
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "INP001",    # Missing __init__.py
+    "S105",      # Possible hardcoded password
+    "S106",      # Possible hardcoded password assigned to func argument
+    "S107",      # Possible hardcoded password assigned to func default
+    "PLR2004",   # Magic value used in comparison
+    "ANN",       # Type annotations
+    "PLC0415",   # Local imports in test helpers are common pattern here
+]
+"src/infrastructure/persistence/postgres/migrations/*" = [
+    "INP001",    # Missing __init__.py
+    "N999"       # Invalid module name (dashes in migrations)
+]
+
+
+# Source: https://github.com/Koalal143/food-social-network/blob/main/backend/pyproject.toml
+[tool.mypy]
+python_version = "3.12"
+mypy_path = ["backend/"]
+plugins = ["pydantic.mypy"]
+show_error_context = true
+show_absolute_path = true
+pretty = true
+ignore_missing_imports = true
+strict = true
+explicit_package_bases = true
+
+
+[tool.pytest.ini_options]
+pythonpath = [
+    ".", "src"
+]
+env_files = [
+    ".test.env"
+]
+asyncio_mode = "auto"
+addopts = "--cov=src --cov-report=term-missing --cov-report=html"
+
+[tool.coverage.run]
+source = ["src"]
+omit = [
+    "src/infrastructure/persistence/postgres/migrations/*",
+    "src/infrastructure/seed.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@abstractmethod",
+]
+
